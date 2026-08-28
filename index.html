@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+  name="viewport"
+  content="width=device-width, initial-scale=1.0"
+>
+
+<title>Telegram Emoji Status</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+
+body {
+  font-family: Arial, sans-serif;
+  background: var(--tg-theme-bg-color, #ffffff);
+  color: var(--tg-theme-text-color, #000000);
+  padding: 30px;
+  text-align: center;
+}
+
+button {
+  border: none;
+  border-radius: 12px;
+  padding: 16px 24px;
+  font-size: 17px;
+  cursor: pointer;
+  margin-top: 20px;
+}
+
+#info,
+#log {
+  margin-top: 25px;
+  padding: 15px;
+  text-align: left;
+  white-space: pre-wrap;
+  border-radius: 10px;
+  background: rgba(127,127,127,0.12);
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h2>Emoji Status Automation</h2>
+
+<p>
+Дозволь боту автоматично змінювати
+твій Telegram emoji-status.
+</p>
+
+<div id="info"></div>
+
+<button onclick="requestAccess()">
+Дозволити керування статусом
+</button>
+
+<div id="log"></div>
+
+
+<script>
+
+const tg = window.Telegram.WebApp;
+
+const info =
+  document.getElementById('info');
+
+const log =
+  document.getElementById('log');
+
+
+function addLog(text) {
+
+  log.textContent +=
+    text + '\n';
+
+}
+
+
+tg.ready();
+tg.expand();
+
+
+info.textContent =
+  'Version: ' + tg.version + '\n' +
+  'Platform: ' + tg.platform + '\n' +
+  'InitData length: ' + tg.initData.length + '\n' +
+  'Version >= 8.0: ' +
+  tg.isVersionAtLeast('8.0') + '\n' +
+  'Inside iframe: ' +
+  (window.self !== window.top);
+
+
+tg.onEvent(
+  'emojiStatusAccessRequested',
+  function(data) {
+
+    addLog(
+      'Telegram response: ' +
+      JSON.stringify(data)
+    );
+
+  }
+);
+
+
+function requestAccess() {
+
+  addLog('Запит дозволу...');
+
+  try {
+
+    tg.requestEmojiStatusAccess(
+      function(allowed) {
+
+        addLog(
+          'Result: ' +
+          allowed
+        );
+
+        if (allowed) {
+
+          addLog(
+            '✅ ДОЗВІЛ НАДАНО'
+          );
+
+        } else {
+
+          addLog(
+            '❌ ДОЗВІЛ НЕ НАДАНО'
+          );
+
+        }
+
+      }
+    );
+
+  } catch (e) {
+
+    addLog(
+      'ERROR: ' +
+      e.toString()
+    );
+
+  }
+
+}
+
+</script>
+
+</body>
+</html>
